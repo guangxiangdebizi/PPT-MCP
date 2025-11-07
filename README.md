@@ -4,6 +4,10 @@
 
 <mcreference link="https://www.npmjs.com/package/pptxgenjs" index="1">1</mcreference> **PPT-MCP** is a Model Context Protocol (MCP) server that provides comprehensive PowerPoint presentation management capabilities using pure JavaScript/TypeScript. Built with **PptxGenJS**, the most popular PowerPoint library for Node.js with 3,500+ GitHub stars.
 
+<a href="https://glama.ai/mcp/servers/@guangxiangdebizi/PPT-MCP">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/@guangxiangdebizi/PPT-MCP/badge" alt="PPT-MCP MCP server" />
+</a>
+
 ## ✨ Features
 
 ### 🚀 **Pure Node.js Stack**
