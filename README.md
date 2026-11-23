@@ -55,10 +55,10 @@ npm start
   "mcpServers": {
     "ppt": {
       "command": "node",
-      "args": ["D:/Business/kuku-upgrade/PPT-MCP/build/index.js"],
+      "args": ["/path/to/PPT-MCP/build/index.js"],
       "env": {
         "MCP_TRANSPORT": "stdio",
-        "PPT_ARTIFACT_DIR": "D:/Business/kuku-upgrade/PPT-MCP/output"
+        "PPT_ARTIFACT_DIR": "/path/to/PPT-MCP/output"
       }
     }
   }
