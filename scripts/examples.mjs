@@ -6,13 +6,17 @@ import sharp from 'sharp';
 import { connectStdio } from './client.mjs';
 import { academic, business, classroom, exam, weekly } from './example-content.mjs';
 import { schoolTemplate, schoolFill } from './school-template.mjs';
+import { showcase } from './showcase.mjs';
 
 await mkdir('examples', { recursive: true });
 await mkdir('docs/themes', { recursive: true });
 const { client, call } = await connectStdio();
 const manifest = [];
 async function deliver(name, result) {
-  const pptx = path.resolve('examples', name + '.pptx');
+  const pptx = path.resolve(
+    'examples',
+    name === 'showcase' ? 'showcase/showcase.pptx' : name + '.pptx',
+  );
   await copyFile(result.artifact.path, pptx);
   const outline = await call('outline_presentation', { input: pptx });
   if (outline.slideCount !== result.slideCount) throw new Error('Read-back page count differs.');
@@ -57,7 +61,11 @@ async function deliver(name, result) {
     .composite(tiles)
     .png()
     .toFile(path.resolve('docs/screenshots', name + '-contact.png'));
-  manifest.push({ name, file: `examples/${name}.pptx`, slideCount: result.slideCount });
+  manifest.push({
+    name,
+    file: path.relative(process.cwd(), pptx).replaceAll('\\', '/'),
+    slideCount: result.slideCount,
+  });
   console.log(name, result.slideCount);
 }
 try {
@@ -109,6 +117,12 @@ try {
     },
   });
   await deliver('english', english);
+  await mkdir('examples/showcase', { recursive: true });
+  await writeFile(
+    'examples/showcase/deck.json',
+    JSON.stringify({ spec: showcase }, null, 2) + '\n',
+  );
+  await deliver('showcase', await call('create_presentation', { spec: showcase }));
   await writeFile('examples/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 } finally {
   await client.close();

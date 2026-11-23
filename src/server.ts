@@ -162,11 +162,15 @@ export function createServer(withExport: boolean) {
     'markdown_to_presentation',
     'Markdown 一步成稿：# 封面，## 分页标题；列表、表格、图片、引用、代码块自动排版。混合内容拆为连续页。',
     z
-      .object({ markdown: z.string().min(1).max(100000), theme: themeId.default('minimal') })
+      .object({
+        markdown: z.string().min(1).max(100000),
+        theme: themeId.default('minimal'),
+        lang: deckSchema.shape.lang,
+      })
       .strict(),
     { ...countOut, pages: z.array(unknownObject).optional() },
-    async ({ markdown, theme }) => {
-      const spec = markdownDeck(markdown, theme),
+    async ({ markdown, theme, lang }) => {
+      const spec = markdownDeck(markdown, theme, lang),
         r = await renderDeck(spec);
       return {
         artifact: await putArtifact(r.buffer, spec.title + '.pptx'),

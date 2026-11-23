@@ -374,7 +374,7 @@ test(
         ...schoolFill,
       });
       const filledRead = await call('read_presentation', { input: filled.artifact.path });
-      assert.equal(filled.slideCount, 5);
+      assert.equal(filled.slideCount, 7);
       assert.ok(filledRead.slides[0].objects.some((o) => o.text?.includes('电力负荷预测')));
       assert.ok(filledRead.slides[1].objects.some((o) => o.text?.includes('短期负荷')));
       const templatePackage = await openPackage(await readFile('tests/tmp/school.pptx'));

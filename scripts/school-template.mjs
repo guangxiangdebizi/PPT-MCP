@@ -1,4 +1,5 @@
 import PptxGenJS from 'pptxgenjs';
+import sharp from 'sharp';
 import { writeFile } from 'node:fs/promises';
 import { openPackage, NS, elements } from '../build/ooxml/package.js';
 
@@ -6,151 +7,207 @@ export async function schoolTemplate(file) {
   const p = new PptxGenJS();
   p.layout = 'LAYOUT_WIDE';
   p.theme = { headFontFace: 'Microsoft YaHei', bodyFontFace: 'Microsoft YaHei' };
-  p.defineSlideMaster({
-    title: '学校封面',
-    background: { color: 'F8FAFD' },
-    objects: [
-      {
-        rect: {
-          x: 0,
-          y: 0,
-          w: 13.333,
-          h: 0.22,
-          fill: { color: '154B88' },
-          line: { color: '154B88' },
+  const blue = '123C70',
+    gold = 'BD9655';
+  const badge = await sharp(
+    Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="white" stroke-width="6"/><circle cx="100" cy="100" r="75" fill="none" stroke="white" stroke-width="2"/><path d="M110 40 L65 110 H95 L85 160 L138 88 H108 Z" fill="white"/><path d="M42 140 Q70 130 95 145 M105 145 Q135 130 158 140" fill="none" stroke="white" stroke-width="5"/></svg>',
+    ),
+  )
+    .png()
+    .toBuffer();
+  const branding = [
+    { rect: { x: 0, y: 0, w: 13.333, h: 1.48, fill: { color: blue }, line: { color: blue } } },
+    {
+      image: {
+        data: 'image/png;base64,' + badge.toString('base64'),
+        x: 0.5,
+        y: 0.24,
+        w: 0.85,
+        h: 0.85,
+        altText: '自制校徽占位：圆环、闪电与书本',
+      },
+    },
+    {
+      text: {
+        text: '上海电力大学',
+        options: {
+          x: 1.55,
+          y: 0.22,
+          w: 8,
+          h: 0.48,
+          fontSize: 25,
+          bold: true,
+          color: 'FFFFFF',
+          margin: 0,
         },
       },
-      {
-        text: {
-          text: '上海电力大学风格 · 自制教学模板',
-          options: {
-            x: 0.7,
-            y: 0.6,
-            w: 10,
-            h: 0.6,
-            fontSize: 22,
-            color: '154B88',
-            fontFace: 'Microsoft YaHei',
-            bold: true,
-          },
-        },
+    },
+    {
+      text: {
+        text: '电气工程 · 课程项目答辩',
+        options: { x: 1.58, y: 0.83, w: 9, h: 0.3, fontSize: 16, color: 'D6E4F3', margin: 0 },
       },
-      {
-        rect: {
-          x: 10.7,
-          y: 5.8,
-          w: 1.8,
-          h: 0.14,
-          fill: { color: 'C19B55' },
-          line: { color: 'C19B55' },
-        },
+    },
+    {
+      rect: {
+        x: 0.65,
+        y: 6.95,
+        w: 12.03,
+        h: 0.015,
+        fill: { color: 'DCE4EE' },
+        line: { color: 'DCE4EE' },
       },
-      {
-        placeholder: {
-          text: '{{课程}}',
-          options: {
-            name: 'title',
-            type: 'title',
-            x: 0.75,
-            y: 2.15,
-            w: 11.5,
-            h: 1.65,
-            fontSize: 40,
-            color: '143B66',
-            bold: true,
-          },
-        },
+    },
+    {
+      text: {
+        text: '上海电力大学风格 · 自制课程模板（非官方）',
+        options: { x: 0.65, y: 7.08, w: 11, h: 0.22, fontSize: 10, color: '637A94', margin: 0 },
       },
-      {
-        placeholder: {
-          text: '{{学生}}',
-          options: {
-            name: 'body',
-            type: 'body',
-            x: 0.8,
-            y: 4.5,
-            w: 10.7,
-            h: 1.25,
-            fontSize: 22,
-            color: '64748B',
-          },
-        },
+    },
+  ];
+  const ph = (name, type, value, x, y, w, h, fontSize, color = blue) => ({
+    placeholder: {
+      text: value,
+      options: {
+        name,
+        type,
+        x,
+        y,
+        w,
+        h,
+        fontSize,
+        color,
+        bold: type === 'title',
+        margin: 0,
+        align: 'left',
+        paraSpaceAfter: type === 'body' && y < 4 ? 26 : 0,
+        breakLine: false,
       },
-    ],
-    slideNumber: { x: 12.1, y: 7.1, w: 0.5, h: 0.2, fontSize: 10, color: '64748B' },
+    },
   });
-  p.defineSlideMaster({
-    title: '学校正文',
-    background: { color: 'F8FAFD' },
-    objects: [
-      {
-        rect: { x: 0, y: 0, w: 0.16, h: 7.5, fill: { color: '154B88' }, line: { color: '154B88' } },
-      },
-      {
-        text: {
-          text: '上海电力大学风格 · 课程答辩',
-          options: {
-            x: 0.7,
-            y: 6.9,
-            w: 10,
-            h: 0.3,
-            fontSize: 11,
-            color: '64748B',
-            fontFace: 'Microsoft YaHei',
+  for (const name of ['学校封面', '学校正文', '学校表格']) {
+    const cover = name === '学校封面';
+    const objects = [...branding];
+    if (cover)
+      objects.push(
+        {
+          rect: {
+            x: 10.5,
+            y: 1.48,
+            w: 2.833,
+            h: 5.45,
+            fill: { color: blue },
+            line: { color: blue },
           },
         },
-      },
-      {
-        placeholder: {
-          text: '页面标题',
-          options: {
-            name: 'title',
-            type: 'title',
-            x: 0.75,
-            y: 0.7,
-            w: 11.7,
-            h: 0.95,
-            fontSize: 30,
-            color: '143B66',
-            bold: true,
+        { line: { x: 10.8, y: 2.7, w: 2, h: 2.8, line: { color: '376294', width: 5 } } },
+        { line: { x: 10.8, y: 5.5, w: 1.6, h: 0, line: { color: gold, width: 5 } } },
+        {
+          text: {
+            text: '课程研究\n方法与验证',
+            options: { x: 10.9, y: 5.9, w: 2.1, h: 0.7, fontSize: 18, color: 'FFFFFF', margin: 0 },
           },
         },
-      },
-      {
-        placeholder: {
-          text: '正文内容',
-          options: {
-            name: 'body',
-            type: 'body',
-            x: 0.85,
-            y: 2.1,
-            w: 11.4,
-            h: 4.15,
-            fontSize: 24,
-            color: '273D56',
-          },
+      );
+    objects.push(
+      ph(
+        'title',
+        'title',
+        cover ? '{{课程}}' : '页面标题',
+        0.75,
+        cover ? 2.5 : 1.78,
+        cover ? 9.2 : 11.8,
+        cover ? 1.65 : 0.85,
+        cover ? 38 : 30,
+      ),
+    );
+    if (name !== '学校表格')
+      objects.push(
+        ph(
+          'body',
+          'body',
+          cover ? '{{学生}}' : '正文内容',
+          0.8,
+          cover ? 4.65 : 3.05,
+          cover ? 9 : 11.7,
+          cover ? 1.3 : 3.35,
+          23,
+          '304C6B',
+        ),
+      );
+    p.defineSlideMaster({
+      title: name,
+      background: { color: 'F6F8FC' },
+      objects,
+      slideNumber: { x: 12.1, y: 7.08, w: 0.5, h: 0.22, fontSize: 10, color: blue, align: 'right' },
+    });
+  }
+  const names = ['学校封面', '学校正文', '学校表格'];
+  for (const name of names) {
+    const s = p.addSlide(name);
+    s.addText(name === '学校封面' ? '{{课程}}' : '页面标题', { placeholder: 'title' });
+    if (name !== '学校表格')
+      s.addText(name === '学校封面' ? '{{学生}}\n{{日期}}' : '正文内容', { placeholder: 'body' });
+    else {
+      const rows = [
+        ['方法', '输入与假设', '评价指标'],
+        ['季节性朴素预测', '上一周期同一时点负荷', 'MAE / RMSE'],
+        ['线性回归', '历史负荷、日历与天气', 'MAE / RMSE'],
+        ['梯度提升树', '相同训练期与特征窗口', 'MAE / RMSE'],
+      ];
+      s.addTable(
+        rows.map((r, i) =>
+          r.map((text) => ({
+            text,
+            options: {
+              fill: i === 0 ? blue : i % 2 ? 'FFFFFF' : 'E7EDF5',
+              color: i === 0 ? 'FFFFFF' : '304C6B',
+              bold: i === 0,
+              fontSize: i === 0 ? 18 : 17,
+            },
+          })),
+        ),
+        {
+          x: 0.8,
+          y: 3.0,
+          w: 11.7,
+          colW: [3.1, 5.5, 3.1],
+          rowH: 0.72,
+          fontFace: 'Microsoft YaHei',
+          fontSize: 17,
+          margin: 10,
+          border: { type: 'solid', color: 'F6F8FC', pt: 2 },
+          autoPage: false,
         },
-      },
-    ],
-    slideNumber: { x: 12.1, y: 7.1, w: 0.5, h: 0.2, fontSize: 10, color: '64748B' },
-  });
-  const a = p.addSlide('学校封面');
-  a.addText('{{课程}}', { placeholder: 'title' });
-  a.addText('{{学生}}\n{{日期}}', { placeholder: 'body' });
-  const b = p.addSlide('学校正文');
-  b.addText('页面标题', { placeholder: 'title' });
-  b.addText('正文内容', { placeholder: 'body' });
-  const bytes = await p.write({ outputType: 'nodebuffer' }),
-    pkg = await openPackage(bytes);
-  // PptxGenJS master names are not always serialized as native cSld names.
+      );
+      s.addText('统一比较口径：同一测试期、同一预测步长、训练集拟合预处理参数。', {
+        x: 0.85,
+        y: 6.2,
+        w: 11.5,
+        h: 0.45,
+        fontSize: 16,
+        color: blue,
+        margin: 0,
+      });
+    }
+  }
+  const pkg = await openPackage(await p.write({ outputType: 'nodebuffer' }));
   for (let i = 0; i < pkg.slides().length; i++) {
     const layout = pkg.rels(pkg.slides()[i]).find((r) => r.type.endsWith('/slideLayout'));
     const d = pkg.doc(layout.target);
-    elements(d, NS.p, 'cSld')[0].setAttribute('name', i === 0 ? '学校封面' : '学校正文');
+    elements(d, NS.p, 'cSld')[0].setAttribute('name', names[i]);
     pkg.set(layout.target, d);
   }
   await writeFile(file, await pkg.bytes());
 }
+const body = (title, text) => ({
+  layout: '学校正文',
+  placeholders: [
+    { type: 'title', text: title },
+    { type: 'body', text },
+  ],
+});
 export const schoolFill = {
   variables: {
     课程: '电力负荷预测\n课程项目答辩',
@@ -161,48 +218,32 @@ export const schoolFill = {
     {
       layout: '学校封面',
       placeholders: [],
-      notes: '这是一套自制的学校风格示例，不是校方官方模板。',
+      notes: '自制学校风格模板，圆形闪电图形为校徽占位，不是官方校徽。',
     },
+    body(
+      '研究问题：短期负荷为何难以预测？',
+      '负荷同时受到日历、天气和用电行为影响。\n目标：预测下一时段负荷，为调度提供参考。\n用同一测试期比较误差，避免只展示拟合效果。',
+    ),
+    body(
+      '数据：按时间顺序建立评估边界',
+      '输入：授权负荷序列、天气与日历特征。\n训练、验证、测试按时间先后划分，不随机打散。\n缺失值处理与标准化参数只从训练集估计。',
+    ),
+    body(
+      '方法：先建立可靠的时间顺序基线',
+      '先运行季节性朴素预测，确定最低比较基线。\n再加入线性回归与梯度提升树，使用相同特征窗口。\n滚动向前预测，只使用预测时刻已知的数据。',
+    ),
     {
-      layout: '学校正文',
-      placeholders: [
-        { type: 'title', text: '研究问题：短期负荷为何难以预测？' },
-        {
-          type: 'body',
-          text: '负荷同时受到日历、天气和用电行为影响。\n项目目标：比较同一测试期内的预测误差。\n评价口径：MAE 与 RMSE，单位为 MW。',
-        },
-      ],
-      notes: '说明任务、输入、输出和误差单位。此稿演示模板填充，不报告实验成绩。',
+      layout: '学校表格',
+      placeholders: [{ type: 'title', text: '评价方案：三个方法使用同一口径' }],
+      notes: '表格是模板中的原生表格，填充时保留；该页列评价协议，不虚构实验成绩。',
     },
-    {
-      layout: '学校正文',
-      placeholders: [
-        { type: 'title', text: '方法：先建立可靠的时间顺序基线' },
-        {
-          type: 'body',
-          text: '按时间先后划分训练、验证与测试数据。\n只用历史窗口预测下一时段，防止未来信息泄漏。\n依次比较季节性朴素预测与回归模型。',
-        },
-      ],
-    },
-    {
-      layout: '学校正文',
-      placeholders: [
-        { type: 'title', text: '实验设计：数据、模型与指标统一口径' },
-        {
-          type: 'body',
-          text: '所有模型使用相同的测试时间范围。\n标准化参数只从训练集估计。\n结果栏在真实实验完成后填入，不预造数值。',
-        },
-      ],
-    },
-    {
-      layout: '学校正文',
-      placeholders: [
-        { type: 'title', text: '结论与下一步' },
-        {
-          type: 'body',
-          text: '完成数据质量检查与可回放的评估流程。\n下一步：接入授权负荷数据并完成正式评估。\n保留预测序列、误差统计与复现配置。',
-        },
-      ],
-    },
+    body(
+      '交付：让每次预测都可以追溯',
+      '保留数据版本、时间划分、参数与运行环境。\n导出每个时间点的真实值、预测值和误差。\n分工作日、周末与高峰时段检查误差来源。',
+    ),
+    body(
+      '结论与下一步',
+      '当前完成评价方案与可复放的流程设计。\n下一步接入授权数据，完成正式训练和留出测试。\n依据误差分解决定是否增加天气与节假日特征。',
+    ),
   ],
 };

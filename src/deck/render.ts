@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import hljs from 'highlight.js';
 import { DOMParser } from '@xmldom/xmldom';
-import { deckSchema, DeckSpec, SlideSpec, ToolError, requireThat } from '../schema.js';
+import { deckSchema, ToolError, requireThat } from '../schema.js';
 import { inputBytes } from '../files.js';
 import { themes, FONT, Theme } from './themes.js';
 import { openPackage, elements, NS } from '../ooxml/package.js';
@@ -159,7 +159,7 @@ function list(
   numbered = false,
 ) {
   const gap = 0.16,
-    row = (h - gap * (items.length - 1)) / items.length;
+    row = Math.min(1.0, (h - gap * (items.length - 1)) / items.length);
   items.forEach((s, i) => {
     if (numbered)
       text(slide, String(i + 1).padStart(2, '0'), x, y + i * (row + gap), 0.5, row, {
@@ -183,27 +183,35 @@ function tableRows(s: any) {
   const widths = s.columns.map(() => CW / s.columns.length);
   const heights = s.rows.map((r: any[]) =>
     Math.max(
-      0.52,
+      0.4,
       ...r.map(
         (v, i) =>
-          (wrap(String(v), (((widths[i] - 0.24) * 72) / 16) * 0.94).length * 16 * 1.4) / 72 + 0.18,
+          (wrap(String(v), (((widths[i] - 0.26) * 72) / 16) * 0.94).length * 16 * 1.2) / 72 + 0.1,
       ),
     ),
   );
   const groups: any[][] = [];
+  const header = Math.max(
+    0.65,
+    ...s.columns.map(
+      (v: string, i: number) =>
+        (wrap(v, (((widths[i] - 0.26) * 72) / 18) * 0.94).length * 18 * 1.4) / 72 + 0.18,
+    ),
+  );
+  const available = s.takeaway ? 3.7 : 4.65;
   let group: any[] = [],
-    used = 0.66;
+    used = header;
   s.rows.forEach((r: any[], i: number) => {
     requireThat(
-      heights[i] < 4.1,
+      heights[i] + header <= available,
       'LAYOUT_OVERFLOW',
       'A single table row is too tall.',
       'rows.' + i,
     );
-    if (used + heights[i] > 4.65 && group.length) {
+    if (used + heights[i] > available && group.length) {
       groups.push(group);
       group = [];
-      used = 0.66;
+      used = header;
     }
     group.push(r);
     used += heights[i];
@@ -219,7 +227,7 @@ function table(slide: any, columns: string[], rows: any[][], t: Theme, y = 1.9, 
   const data = [
     columns.map((v) => ({
       ...cell(v, 'FFFFFF', true),
-      options: { ...cell(v, 'FFFFFF', true).options, fill: t.accent },
+      options: { ...cell(v, 'FFFFFF', true).options, fill: t.accent, fontSize: 18 },
     })),
     ...rows.map((r, i) =>
       r.map((v) => ({
@@ -235,13 +243,16 @@ function table(slide: any, columns: string[], rows: any[][], t: Theme, y = 1.9, 
   let pos = y;
   const heights: number[] = [];
   data.forEach((r, i) => {
-    const fontSize = i === 0 ? 17 : 16;
+    const fontSize = i === 0 ? 18 : 16;
     const rowHeight = Math.max(
-      i === 0 ? 0.65 : 0.52,
+      i === 0 ? 0.65 : 0.4,
       ...r.map(
         (c) =>
-          (wrap(c.text, (((colW - 0.26) * 72) / fontSize) * 0.94).length * fontSize * 1.4) / 72 +
-          0.18,
+          (wrap(c.text, (((colW - 0.26) * 72) / fontSize) * 0.94).length *
+            fontSize *
+            (i === 0 ? 1.4 : 1.2)) /
+            72 +
+          (i === 0 ? 0.18 : 0.1),
       ),
     );
     requireThat(
@@ -253,16 +264,20 @@ function table(slide: any, columns: string[], rows: any[][], t: Theme, y = 1.9, 
     heights.push(rowHeight);
     pos += rowHeight;
   });
+  const natural = heights.reduce((a, b) => a + b, 0);
+  // Grow sparse tables, then center the table within the available content region.
+  const target = Math.min(height, Math.max(natural, Math.min(3.6, data.length * 0.88)));
+  const extra = (target - natural) / heights.length;
   slide.addTable(data, {
     x: M,
-    y,
+    y: y + (height - target) / 2,
     w: CW,
-    h: heights.reduce((a, b) => a + b, 0),
+    h: target,
     colW: columns.map(() => colW),
-    rowH: heights,
+    rowH: heights.map((v) => v + extra),
     fontFace: FONT,
     fontSize: 16,
-    margin: [6, 9, 6, 9],
+    margin: [3, 9, 3, 9],
     border: { type: 'solid', color: t.bg, pt: 1 },
     autoPage: false,
     valign: 'middle',
@@ -270,17 +285,29 @@ function table(slide: any, columns: string[], rows: any[][], t: Theme, y = 1.9, 
     color: t.ink,
   });
 }
-export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
+export async function renderDeck(raw: unknown, accentOverride?: string) {
   const spec = deckSchema.parse(raw),
     t = { ...themes[spec.theme], ...(accentOverride ? { accent: accentOverride } : {}) };
+  const visible = JSON.stringify(spec.slides.map(({ notes, speakerPoints, source, ...s }) => s));
+  const lang =
+    spec.lang === 'auto' ? (/[\u3400-\u9fff]/u.test(visible) ? 'zh-CN' : 'en') : spec.lang;
+  const zh = lang === 'zh-CN';
+  const label = (cn: string, en: string) => (zh ? cn : en);
+  const themeNames: Record<string, string> = {
+    academic: 'Research meeting',
+    business: 'Business review',
+    classroom: 'Classroom',
+    exam: 'Study cards',
+    minimal: 'Presentation',
+  };
   const pptx = new pptxgen();
   pptx.layout = 'LAYOUT_WIDE';
   pptx.author = spec.author || 'PPT-MCP';
   pptx.subject = spec.title;
   pptx.title = spec.title;
   pptx.company = 'PPT-MCP';
-  pptx.lang = 'zh-CN';
-  pptx.theme = { headFontFace: FONT, bodyFontFace: FONT, lang: 'zh-CN' };
+  pptx.lang = lang;
+  pptx.theme = { headFontFace: FONT, bodyFontFace: FONT, lang };
   for (const [name, original] of Object.entries(themes)) {
     const theme = name === spec.theme ? t : original;
     pptx.defineSlideMaster({
@@ -318,13 +345,18 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
     const variants: any[] = [];
     if (original.kind === 'table' || original.kind === 'comparison_table')
       tableRows(original).forEach((rows, i) =>
-        variants.push({ ...original, rows, title: original.title + (i ? ` · 续 ${i + 1}` : '') }),
+        variants.push({
+          ...original,
+          rows,
+          title: original.title + (i ? label(` · 续 ${i + 1}`, ` · Continued ${i + 1}`) : ''),
+        }),
       );
     else variants.push(original);
     if (original.kind === 'question' && original.reveal === 'next_slide')
       variants.push({
-        kind: 'quote',
-        title: '答案与讲评',
+        kind: original.vocabulary ? 'vocabulary_answer' : 'quote',
+        vocabulary: original.vocabulary,
+        title: label('答案与讲评', 'Answer and explanation'),
         quote: original.answer,
         attribution: original.title,
         source: original.source,
@@ -335,16 +367,18 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
       const slide: any = pptx.addSlide(spec.theme);
       count++;
       const hero = ['cover', 'section', 'ending'].includes(s.kind);
-      text(slide, s.source || ' ', M, 7.08, 10.95, 0.2, { fontSize: 9, color: t.secondary });
+      text(slide, s.source || ' ', M, 7.08, 10.95, 0.22, { fontSize: 10, color: t.secondary });
       const notes = [
         s.notes,
-        s.speakerPoints && `讲稿要点\n${s.speakerPoints}`,
-        s.kind === 'question' && s.reveal === 'notes' && `答案与讲评\n${s.answer}`,
+        s.speakerPoints && `${label('讲稿要点', 'Speaker points')}\n${s.speakerPoints}`,
+        s.kind === 'question' &&
+          s.reveal === 'notes' &&
+          `${label('答案与讲评', 'Answer and explanation')}\n${s.answer}`,
       ]
         .filter(Boolean)
         .join('\n\n');
       if (notes) slide.addNotes(notes);
-      if (!hero) {
+      if (!hero && !(s.kind === 'question' && s.vocabulary) && s.kind !== 'vocabulary_answer') {
         text(slide, s.title, M, 0.76, CW, 0.91, {
           fontSize: 30,
           minSize: 24,
@@ -358,24 +392,64 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
         case 'section':
         case 'ending': {
           box(slide, 8.8, 0, W - 8.8, 6.98, t.dark);
-          box(slide, 9.48, 1.25, 2.52, 0.09, t.accent);
-          box(slide, 9.48, 4.6, 2.52, 0.09, t.secondary);
+          if (s.kind === 'cover' && s.image) {
+            await image(slide, s.image, s.alt || s.title, 8.8, 0, W - 8.8, 6.98);
+          } else {
+            box(slide, 9.48, 1.25, 2.52, 0.09, t.accent);
+            if (s.kind === 'cover') {
+              await icon(
+                slide,
+                s.icon ||
+                  {
+                    academic: 'network',
+                    business: 'trending-up',
+                    classroom: 'book-open',
+                    exam: 'brain',
+                    minimal: 'layers',
+                  }[spec.theme],
+                9.55,
+                2.15,
+                'FFFFFF',
+                2.25,
+              );
+              if (s.institution)
+                text(slide, s.institution, 9.2, 4.85, 3.55, 0.85, {
+                  fontSize: 20,
+                  color: 'FFFFFF',
+                  align: 'center',
+                });
+              if (s.date)
+                text(slide, s.date, 9.2, 5.85, 3.55, 0.4, {
+                  fontSize: 16,
+                  color: 'FFFFFF',
+                  align: 'center',
+                });
+            } else
+              text(
+                slide,
+                s.kind === 'section' ? s.number || '01' : label('谢谢', 'THANK\nYOU'),
+                9.35,
+                2.25,
+                3.4,
+                2.2,
+                {
+                  fontSize: s.kind === 'section' ? 80 : zh ? 52 : 36,
+                  minSize: 32,
+                  bold: true,
+                  color: 'FFFFFF',
+                  align: 'center',
+                },
+              );
+            box(slide, 9.48, 4.6, 2.52, 0.09, t.secondary);
+          }
           text(
             slide,
-            s.kind === 'section'
-              ? s.number || '01'
-              : s.kind === 'ending'
-                ? 'THANK\nYOU'
-                : spec.theme.toUpperCase(),
-            9.48,
-            2,
-            3.1,
-            2,
-            { fontSize: s.kind === 'section' ? 80 : 28, minSize: 26, bold: true, color: 'FFFFFF' },
-          );
-          text(
-            slide,
-            s.eyebrow || (s.kind === 'ending' ? '交流 · 讨论' : t.name),
+            s.eyebrow ||
+              (s.kind === 'ending'
+                ? label('交流 · 讨论', 'Questions and discussion')
+                : zh
+                  ? t.name
+                  : themeNames[spec.theme]),
             M,
             1.4,
             7.4,
@@ -400,7 +474,29 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
         case 'bullets':
         case 'agenda': {
           await icon(slide, s.icon, 11.9, 1.87, t.accent, 0.5);
-          list(slide, s.items, M, 1.95, CW - (s.icon ? 0.65 : 0), 4.55, t, s.kind === 'agenda');
+          list(
+            slide,
+            s.items,
+            M,
+            1.95,
+            CW - (s.icon ? 0.65 : 0),
+            s.kind === 'bullets' && s.items.length <= 4 ? 3.9 : 4.55,
+            t,
+            s.kind === 'agenda',
+          );
+          if (s.items.length <= 4 && s.kind === 'bullets') {
+            box(slide, M, 6.15, CW, 0.48, t.pale, true);
+            if (s.takeaway)
+              text(slide, s.takeaway, M + 0.2, 6.18, CW - 0.4, 0.4, {
+                fontSize: 16,
+                color: t.accent,
+                bold: true,
+              });
+            else {
+              box(slide, M + 0.2, 6.33, 0.65, 0.06, t.accent);
+              await icon(slide, s.icon || 'lightbulb', 11.85, 6.2, t.accent, 0.32);
+            }
+          }
           break;
         }
         case 'summary': {
@@ -408,7 +504,7 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
           if (s.actions?.length)
             table(
               slide,
-              ['行动项', '负责人', '完成时间'],
+              zh ? ['行动项', '负责人', '完成时间'] : ['Action', 'Owner', 'Due'],
               s.actions.map((a: any) => [a.task, a.owner, a.due]),
               t,
               4.35,
@@ -460,10 +556,11 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
         case 'process':
         case 'timeline': {
           const w = (CW - 0.2 * (s.steps.length - 1)) / s.steps.length;
-          box(slide, M + 0.2, 2.65, CW - 0.4, 0.035, t.pale);
+          if (s.kind === 'timeline') box(slide, M + 0.2, 2.65, CW - 0.4, 0.035, t.secondary);
           for (let i = 0; i < s.steps.length; i++) {
             const v = s.steps[i],
               x = M + i * (w + 0.2);
+            box(slide, x, 2.25, w, 4.1, 'FFFFFF', true);
             box(slide, x, 2.25, w, 0.85, i % 2 ? t.secondary : t.accent, true);
             text(slide, String(i + 1).padStart(2, '0'), x + 0.18, 2.34, w - 0.36, 0.5, {
               fontSize: 26,
@@ -471,20 +568,25 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
               color: 'FFFFFF',
             });
             await icon(slide, v.icon, x + w - 0.55, 2.48, 'FFFFFF', 0.3);
-            text(slide, v.title, x, 3.42, w, 1.05, {
+            text(slide, v.title, x + 0.18, 3.25, w - 0.36, 1.0, {
               fontSize: 23,
               minSize: 20,
               color: t.ink,
               bold: true,
             });
-            if (v.text) text(slide, v.text, x, 4.65, w, 1.7, { fontSize: 20, color: t.secondary });
+            if (v.text)
+              text(slide, v.text, x + 0.18, 4.35, w - 0.36, 1.65, {
+                fontSize: 20,
+                minSize: 16,
+                color: t.ink,
+                valign: 'top',
+              });
           }
           break;
         }
         case 'quote': {
           box(slide, M, 2.05, 0.08, 4.35, t.accent);
-          text(slide, '“', M + 0.3, 1.95, 1, 0.9, { fontSize: 42, color: t.accent });
-          text(slide, s.quote, M + 0.6, 2.95, CW - 1.2, 2.5, {
+          text(slide, s.quote, M + 0.6, 2.45, CW - 1.2, 2.9, {
             fontSize: 32,
             minSize: 24,
             bold: true,
@@ -497,10 +599,87 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
             });
           break;
         }
+        case 'formula': {
+          box(slide, M, 2.0, CW, 2.2, t.pale, true);
+          text(slide, s.formula, M + 0.35, 2.25, CW - 0.7, 1.65, {
+            fontSize: 36,
+            minSize: 28,
+            bold: true,
+            color: t.accent,
+            align: 'center',
+          });
+          const cols = s.variables.length > 3 ? 2 : 1,
+            rows = Math.ceil(s.variables.length / cols);
+          s.variables.forEach((v: any, i: number) =>
+            text(
+              slide,
+              `${v.symbol}  —  ${v.meaning}`,
+              M + 0.3 + ((i % cols) * CW) / cols,
+              4.45 + Math.floor(i / cols) * 0.52,
+              CW / cols - 0.6,
+              0.48,
+              { fontSize: 18, minSize: 16, color: t.ink },
+            ),
+          );
+          if (s.takeaway)
+            text(slide, s.takeaway, M + 0.3, Math.max(6.2, 4.45 + rows * 0.52), CW - 0.6, 0.45, {
+              fontSize: 16,
+              color: t.accent,
+            });
+          break;
+        }
         case 'question': {
+          if (s.vocabulary) {
+            const v = s.vocabulary;
+            box(slide, M, 1.35, CW, 5.25, 'FFFFFF', true);
+            box(slide, M, 1.35, 0.12, 5.25, t.accent);
+            text(slide, label('词汇闪卡', 'Vocabulary flashcard'), M + 0.35, 1.7, 7, 0.4, {
+              fontSize: 16,
+              color: t.accent,
+              bold: true,
+            });
+            text(
+              slide,
+              `${String(v.index).padStart(2, '0')} / ${String(v.total).padStart(2, '0')}`,
+              10.5,
+              1.65,
+              1.7,
+              0.5,
+              { fontSize: 22, color: t.accent, align: 'right' },
+            );
+            text(slide, v.word, M + 0.35, 2.35, CW - 0.7, 1.45, {
+              fontSize: 66,
+              minSize: 60,
+              bold: true,
+              color: t.ink,
+              align: 'center',
+              objectName: 'Title',
+            });
+            text(slide, `${v.phonetic}   ${v.partOfSpeech}`, M + 0.35, 3.9, CW - 0.7, 0.55, {
+              fontSize: 24,
+              color: t.secondary,
+              align: 'center',
+            });
+            text(slide, v.cue, M + 0.6, 4.8, CW - 1.2, 0.9, {
+              fontSize: 23,
+              minSize: 20,
+              color: t.ink,
+              align: 'center',
+            });
+            text(
+              slide,
+              label('先想再翻页', 'Recall before turning the page'),
+              M + 0.35,
+              6.0,
+              CW - 0.7,
+              0.4,
+              { fontSize: 16, color: t.accent, align: 'center' },
+            );
+            break;
+          }
           box(slide, M, 1.95, CW, 4.7, 'FFFFFF', true);
-          text(slide, '自测 / THINK', M + 0.35, 2.18, CW - 0.7, 0.4, {
-            fontSize: 15,
+          text(slide, label('自测', 'Think'), M + 0.35, 2.18, CW - 0.7, 0.4, {
+            fontSize: 16,
             color: t.accent,
             bold: true,
           });
@@ -526,6 +705,67 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
               );
             });
           }
+          break;
+        }
+        case 'vocabulary_answer': {
+          const v = s.vocabulary;
+          box(slide, M, 1.35, CW, 5.3, 'FFFFFF', true);
+          box(slide, M, 1.35, 0.12, 5.3, t.accent);
+          text(slide, v.word, M + 0.4, 1.65, 9.5, 0.85, {
+            fontSize: 36,
+            minSize: 30,
+            bold: true,
+            color: t.accent,
+            objectName: 'Title',
+          });
+          text(
+            slide,
+            `${String(v.index).padStart(2, '0')} / ${String(v.total).padStart(2, '0')}`,
+            10.5,
+            1.75,
+            1.7,
+            0.5,
+            { fontSize: 20, color: t.accent, align: 'right' },
+          );
+          text(slide, v.meanings.join('\n'), M + 0.4, 2.65, 4.25, 1.8, {
+            fontSize: 25,
+            minSize: 20,
+            bold: true,
+            color: t.ink,
+            valign: 'top',
+          });
+          text(
+            slide,
+            `${label('常用搭配', 'Collocations')}\n${v.collocations}`,
+            M + 0.4,
+            4.65,
+            4.25,
+            1.5,
+            { fontSize: 20, minSize: 18, color: t.ink, valign: 'top' },
+          );
+          box(slide, 5.65, 2.7, 0.025, 3.35, t.pale);
+          text(slide, v.example, 6, 2.65, 6, 1.4, {
+            fontSize: 22,
+            minSize: 20,
+            color: t.ink,
+            valign: 'top',
+          });
+          text(slide, v.translation, 6, 4.15, 6, 1, {
+            fontSize: 20,
+            minSize: 18,
+            color: t.secondary,
+            valign: 'top',
+          });
+          box(slide, 5.95, 5.45, 6.1, 0.85, t.pale, true);
+          text(
+            slide,
+            `${label('记忆钩子', 'Memory hook')}：${v.memoryHook}`,
+            6.12,
+            5.55,
+            5.75,
+            0.65,
+            { fontSize: 18, minSize: 16, color: t.accent },
+          );
           break;
         }
         case 'figure': {
@@ -599,14 +839,16 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
             w: CW,
             h: 4.35,
             catAxisLabelFontFace: FONT,
-            catAxisLabelFontSize: 14,
+            catAxisLabelFontSize: 16,
             valAxisLabelFontFace: FONT,
-            valAxisLabelFontSize: 12,
+            valAxisLabelFontSize: 16,
             chartColors: colors,
             showLegend: s.series.length > 1 || s.chartType === 'pie',
             legendPos: 'b',
             legendFontFace: FONT,
-            legendFontSize: 14,
+            legendFontSize: 16,
+            dataLabelFormatCodeSourceLinked: false,
+            dataLabelFontSize: 16,
             showValue: s.chartType !== 'pie',
             showCatName: false,
             dataLabelPosition: s.chartType === 'pie' ? 'bestFit' : 'outEnd',
@@ -626,7 +868,7 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
             showCatNameInLegend: true,
             showValAxisTitle: true,
             valAxisTitle: s.unit,
-            valAxisTitleFontSize: 12,
+            valAxisTitleFontSize: 16,
             valAxisTitleFontFace: FONT,
             showCatNameInLabel: false,
             showPercent: s.chartType === 'pie',
@@ -682,13 +924,13 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
                     valAxisTitle: s.unit,
                     showValAxisTitle: true,
                     valAxisTitleFontFace: FONT,
-                    valAxisTitleFontSize: 12,
+                    valAxisTitleFontSize: 16,
                   },
                   {
                     valAxisTitle: s.lineUnit || s.unit,
                     showValAxisTitle: true,
                     valAxisTitleFontFace: FONT,
-                    valAxisTitleFontSize: 12,
+                    valAxisTitleFontSize: 16,
                     valGridLine: { style: 'none' },
                   },
                 ],
@@ -715,17 +957,26 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
         }
         case 'table':
         case 'comparison_table':
-          table(slide, s.columns, s.rows, t);
+          table(slide, s.columns, s.rows, t, 1.95, s.takeaway ? 3.7 : 4.65);
+          if (s.takeaway) {
+            box(slide, M, 5.95, CW, 0.65, t.pale, true);
+            text(slide, s.takeaway, M + 0.25, 6.02, CW - 0.5, 0.5, {
+              fontSize: 18,
+              minSize: 16,
+              color: t.accent,
+              bold: true,
+            });
+          }
           break;
         case 'swot':
         case 'matrix': {
           const quadrants =
             s.kind === 'swot'
               ? [
-                  { heading: 'S · 优势', items: s.strengths },
-                  { heading: 'W · 劣势', items: s.weaknesses },
-                  { heading: 'O · 机会', items: s.opportunities },
-                  { heading: 'T · 威胁', items: s.threats },
+                  { heading: label('优势', 'Strengths'), items: s.strengths },
+                  { heading: label('劣势', 'Weaknesses'), items: s.weaknesses },
+                  { heading: label('机会', 'Opportunities'), items: s.opportunities },
+                  { heading: label('威胁', 'Threats'), items: s.threats },
                 ]
               : s.quadrants;
           quadrants.forEach((v: any, i: number) => {
@@ -741,8 +992,8 @@ export async function renderDeck(raw: DeckSpec, accentOverride?: string) {
             list(slide, v.items, x + 0.25, y + 0.78, 5.35, 1.18, t);
           });
           if (s.kind === 'matrix')
-            text(slide, `${s.yLabel} ↑    ·    ${s.xLabel} →`, M, 6.65, CW, 0.22, {
-              fontSize: 10,
+            text(slide, `${s.yLabel} ↑    ·    ${s.xLabel} →`, M, 6.65, CW, 0.32, {
+              fontSize: 16,
               color: t.secondary,
               align: 'right',
             });

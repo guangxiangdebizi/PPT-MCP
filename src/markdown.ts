@@ -8,10 +8,15 @@ function plain(s: string) {
     .replace(/\*\*|__|`|\*/g, '')
     .trim();
 }
-export function markdownDeck(markdown: string, theme: DeckSpec['theme']): DeckSpec {
+export function markdownDeck(
+  markdown: string,
+  theme: DeckSpec['theme'],
+  lang: DeckSpec['lang'] = 'auto',
+): DeckSpec {
   const tokens = marked.lexer(markdown),
     slides: any[] = [];
-  let title = '演示文稿',
+  const zh = lang === 'zh-CN' || (lang === 'auto' && /[\u3400-\u9fff]/u.test(markdown));
+  let title = zh ? '演示文稿' : 'Presentation',
     current = '',
     body: Token[] = [];
   const flush = () => {
@@ -19,7 +24,7 @@ export function markdownDeck(markdown: string, theme: DeckSpec['theme']): DeckSp
     const heading = current || title;
     let n = 0;
     const add = (s: any) => {
-      slides.push({ title: heading + (n++ ? ' · 续' : ''), ...s });
+      slides.push({ title: heading + (n++ ? (zh ? ' · 续' : ' · Continued') : ''), ...s });
     };
     let pending: string[] = [];
     const bullets = () => {
@@ -72,5 +77,5 @@ export function markdownDeck(markdown: string, theme: DeckSpec['theme']): DeckSp
     } else body.push(t);
   }
   flush();
-  return deckSchema.parse({ title, theme, slides });
+  return deckSchema.parse({ title, theme, lang, slides });
 }

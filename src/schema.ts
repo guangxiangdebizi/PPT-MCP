@@ -44,10 +44,18 @@ export const chartData = {
 const step = z.object({ title: text, text: z.string().default(''), icon }).strict();
 export const slideSchema = z
   .discriminatedUnion('kind', [
-    page('cover', { subtitle: z.string().optional(), eyebrow: z.string().optional() }),
+    page('cover', {
+      subtitle: z.string().optional(),
+      eyebrow: z.string().optional(),
+      image: imageRef.optional(),
+      alt: z.string().optional(),
+      institution: z.string().optional(),
+      date: z.string().optional(),
+      icon,
+    }),
     page('section', { subtitle: z.string().optional(), number: z.string().optional() }),
     page('ending', { subtitle: z.string().optional() }),
-    page('bullets', { items, icon }),
+    page('bullets', { items, icon, takeaway: z.string().optional() }),
     page('agenda', { items }),
     page('summary', {
       items,
@@ -89,6 +97,7 @@ export const slideSchema = z
     page('table', {
       columns: z.array(text).min(1).max(8),
       rows: z.array(z.array(z.string())).min(1).max(200),
+      takeaway: z.string().optional(),
     }),
     page('comparison_table', {
       columns: z.array(text).min(2).max(6),
@@ -96,12 +105,29 @@ export const slideSchema = z
         .array(z.array(z.union([z.string(), z.boolean()])))
         .min(1)
         .max(100),
+      takeaway: z.string().optional(),
     }),
     page('question', {
       prompt: text,
       choices: z.array(text).min(2).max(6).optional(),
       answer: text,
       reveal: z.enum(['next_slide', 'notes']).default('next_slide'),
+      vocabulary: z
+        .object({
+          word: text,
+          phonetic: text,
+          partOfSpeech: text,
+          cue: text,
+          meanings: z.array(text).min(1).max(4),
+          collocations: text,
+          example: text,
+          translation: text,
+          memoryHook: text,
+          index: z.number().int().positive(),
+          total: z.number().int().positive(),
+        })
+        .strict()
+        .optional(),
     }),
     page('stat', {
       stats: z
@@ -112,6 +138,14 @@ export const slideSchema = z
     page('process', { steps: z.array(step).min(3).max(6) }),
     page('timeline', { steps: z.array(step).min(3).max(6) }),
     page('quote', { quote: text, attribution: z.string().optional() }),
+    page('formula', {
+      formula: text,
+      variables: z
+        .array(z.object({ symbol: text, meaning: text }).strict())
+        .min(1)
+        .max(6),
+      takeaway: z.string().optional(),
+    }),
     page('code', {
       code: text.max(5000),
       language: z.string().default('plaintext'),
@@ -121,6 +155,12 @@ export const slideSchema = z
     page('matrix', { xLabel: text, yLabel: text, quadrants: z.array(column).length(4) }),
   ])
   .superRefine((s, ctx) => {
+    if (s.kind === 'question' && s.vocabulary && s.vocabulary.index > s.vocabulary.total)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['vocabulary', 'index'],
+        message: 'index must be <= total.',
+      });
     if (s.kind === 'chart') {
       s.series.forEach((v, i) => {
         if (v.values.length !== s.categories.length)
@@ -162,6 +202,10 @@ export const deckSchema = z
   .object({
     title: text.max(160),
     theme: themeId.default('minimal'),
+    lang: z
+      .enum(['auto', 'zh-CN', 'en'])
+      .default('auto')
+      .describe('auto detects Chinese from visible content; override for bilingual decks.'),
     slides: z.array(slideSchema).min(1).max(80),
     author: z.string().optional(),
   })
