@@ -1,0 +1,98 @@
+{
+  "spec": {
+    "title": "考研英语阅读高频词自测",
+    "theme": "exam",
+    "slides": [
+      {
+        "kind": "question",
+        "title": "阅读词汇 01 / 10",
+        "prompt": "derive\n\nderive a conclusion from evidence\n\n说出词义，并翻译短语。",
+        "answer": "derive：推导；获得\n从证据推导结论",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：推导；获得。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 02 / 10",
+        "prompt": "substantial\n\nsubstantial progress in research\n\n说出词义，并翻译短语。",
+        "answer": "substantial：大量的；实质性的\n研究取得实质性进展",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：大量的；实质性的。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 03 / 10",
+        "prompt": "assume\n\nassume that demand remains stable\n\n说出词义，并翻译短语。",
+        "answer": "assume：假定；承担\n假定需求保持稳定",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：假定；承担。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 04 / 10",
+        "prompt": "evidence\n\nevidence supports the claim\n\n说出词义，并翻译短语。",
+        "answer": "evidence：证据\n证据支持这一主张",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：证据。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 05 / 10",
+        "prompt": "decline\n\na decline in birth rates\n\n说出词义，并翻译短语。",
+        "answer": "decline：下降；拒绝\n出生率下降",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：下降；拒绝。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 06 / 10",
+        "prompt": "approach\n\na practical approach to learning\n\n说出词义，并翻译短语。",
+        "answer": "approach：方法；接近\n一种实用的学习方法",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：方法；接近。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 07 / 10",
+        "prompt": "account\n\naccount for the difference\n\n说出词义，并翻译短语。",
+        "answer": "account：解释；账户\n解释这一差异",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：解释；账户。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 08 / 10",
+        "prompt": "consequence\n\nan unintended consequence\n\n说出词义，并翻译短语。",
+        "answer": "consequence：后果；结果\n意料之外的后果",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：后果；结果。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 09 / 10",
+        "prompt": "indicate\n\nthe data indicate a trend\n\n说出词义，并翻译短语。",
+        "answer": "indicate：表明；指示\n数据表明一种趋势",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：表明；指示。"
+      },
+      {
+        "kind": "question",
+        "title": "阅读词汇 10 / 10",
+        "prompt": "sustain\n\nsustain long-term growth\n\n说出词义，并翻译短语。",
+        "answer": "sustain：维持；支撑\n维持长期增长",
+        "reveal": "next_slide",
+        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
+        "notes": "先回忆语境义，再翻译搭配。词义：维持；支撑。"
+      }
+    ]
+  }
+}

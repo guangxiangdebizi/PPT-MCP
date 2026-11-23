@@ -1,0 +1,37 @@
+[
+  {
+    "name": "academic",
+    "file": "examples/academic.pptx",
+    "slideCount": 9
+  },
+  {
+    "name": "business",
+    "file": "examples/business.pptx",
+    "slideCount": 8
+  },
+  {
+    "name": "classroom",
+    "file": "examples/classroom.pptx",
+    "slideCount": 10
+  },
+  {
+    "name": "exam",
+    "file": "examples/exam.pptx",
+    "slideCount": 20
+  },
+  {
+    "name": "weekly",
+    "file": "examples/weekly.pptx",
+    "slideCount": 6
+  },
+  {
+    "name": "school-defense",
+    "file": "examples/school-defense.pptx",
+    "slideCount": 5
+  },
+  {
+    "name": "english",
+    "file": "examples/english.pptx",
+    "slideCount": 1
+  }
+]

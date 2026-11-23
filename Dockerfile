@@ -9,7 +9,7 @@ COPY scripts/office.ps1 ./scripts/office.ps1
 COPY scripts/build.mjs ./scripts/build.mjs
 COPY docs/themes ./docs/themes
 RUN npm run build && npm prune --omit=dev
-ENV MCP_TRANSPORT=http HOST=0.0.0.0 PORT=3100 PPT_INPUT_DIR=/data/input PPT_ARTIFACT_DIR=/data/output PPT_FONT_VERSION=noto-cjk-bookworm
+ENV MCP_TRANSPORT=http HOST=0.0.0.0 PORT=3100 PPT_INPUT_DIR=/data PPT_ARTIFACT_DIR=/data/output PPT_FONT_VERSION=noto-cjk-bookworm
 RUN mkdir -p /data/input /data/output && chown -R node:node /data /app
 USER node
 EXPOSE 3100
