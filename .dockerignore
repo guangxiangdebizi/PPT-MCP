@@ -1,0 +1,9 @@
+node_modules
+build
+output
+.git
+tests
+examples
+docs/screenshots
+*.pptx
+*.log
