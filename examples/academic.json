@@ -2,11 +2,14 @@
   "spec": {
     "title": "Attention Is All You Need",
     "theme": "academic",
+    "lang": "zh-CN",
     "slides": [
       {
         "kind": "cover",
         "title": "Attention Is\nAll You Need",
         "subtitle": "从顺序计算到全局交互\nTransformer 论文组会 · 2017 原始架构",
+        "institution": "序列建模读书会",
+        "date": "2026 年 11 月",
         "source": "Vaswani et al., 2017 · Attention Is All You Need · arXiv:1706.03762 · §3–6",
         "notes": "本报告介绍原论文的机制与翻译结果，结果不是本项目重新训练所得。"
       },
@@ -71,10 +74,28 @@
         "speakerPoints": "指出解码器额外包含带掩码的自注意力和编码器-解码器注意力。流程图没有展示完整解码器。"
       },
       {
-        "kind": "quote",
+        "kind": "formula",
         "title": "缩放点积注意力：相似度决定信息加权",
-        "quote": "Attention(Q, K, V)\n= softmax(QKᵀ / √dₖ)V",
-        "attribution": "Q 是查询，K 是键，V 是值；缩放项缓解大维度点积过大。",
+        "formula": "Attention(Q, K, V) = softmax(QKᵀ / √dₖ)V",
+        "variables": [
+          {
+            "symbol": "Q",
+            "meaning": "查询矩阵"
+          },
+          {
+            "symbol": "K",
+            "meaning": "键矩阵"
+          },
+          {
+            "symbol": "V",
+            "meaning": "值矩阵"
+          },
+          {
+            "symbol": "dₖ",
+            "meaning": "键向量维度"
+          }
+        ],
+        "takeaway": "先计算匹配分数，再归一化，最后对值向量加权。",
         "source": "原论文 §3.2.1，Equation (1)",
         "notes": "先算 QK 转置得到匹配分数；除以根号 dk；按行 softmax；最后对 V 加权。"
       },
@@ -98,6 +119,7 @@
             "41.8"
           ]
         ],
+        "takeaway": "big 配置在两项翻译任务上均取得更高的 BLEU。",
         "source": "原论文 Table 2；数值为论文报告值，不是本仓库复现实验"
       },
       {

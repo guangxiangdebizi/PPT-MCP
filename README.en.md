@@ -71,7 +71,11 @@ Call `create_presentation`:
     "title": "Quarterly review",
     "theme": "business",
     "slides": [
-      { "kind": "cover", "title": "Quarterly review", "subtitle": "Revenue and margin" },
+      {
+        "kind": "cover",
+        "title": "Quarterly review",
+        "subtitle": "Revenue and margin"
+      },
       {
         "kind": "chart",
         "title": "Revenue increased by 15",
@@ -107,11 +111,13 @@ Or call `markdown_to_presentation` with `{ "markdown": "# Weekly report\n\n## De
 | `set_notes`                       | Replace or create speaker notes                                              |
 | `export_presentation`             | PDF / page PNGs; registered only with an available renderer                  |
 
-All edits create new files. Responses include structured JSON and a short summary. [API reference](docs/API.md) covers 22 layouts, payloads, and errors.
+All edits create new files. Responses include structured JSON and a short summary. [API reference](docs/API.md) covers 23 layouts, payloads, and errors.
 
 ## Themes and samples
 
-`academic`, `business`, `classroom`, `exam`, `minimal`: 16:9 layouts, page numbers, source footers. Titles start at 30 pt with a 24 pt floor; body text at least 20 pt; tables at least 16 pt. Long tables paginate with repeated headers. Other overflow returns `LAYOUT_OVERFLOW`.
+`academic`, `business`, `classroom`, `exam`, `minimal`: 16:9 layouts, page numbers, source footers. Titles start at 30 pt with a 24 pt floor; body text at least 16 pt; table headers 18 pt, cells 16 pt, source footers at least 10 pt. Sparse tables grow and center; `takeaway` adds a conclusion strip. Long tables paginate with repeated headers. Other overflow returns `LAYOUT_OVERFLOW`.
+
+`lang` is `auto` (default), `zh-CN`, or `en`. Fixed labels follow the selected/detected language; user content is not translated. Covers accept `image`, or `institution`, `date` and `icon`. The new `formula` kind centers an editable formula with `variables` definitions. `question.vocabulary` creates large-word flashcards with pronunciation, progress, cloze cue and a separate answer containing senses, collocations, example/translation and a memory hook.
 
 Chinese font order: Microsoft YaHei, PingFang SC, Noto Sans CJK SC through host fallback. `PPT_FONT_PATH` selects a font file for measured wrapping; missing fonts produce an estimation warning. Images accept local files, public HTTPS, and base64 data URIs. Lucide names are kebab-case; [license notices](THIRD_PARTY_NOTICES.md).
 
@@ -120,10 +126,13 @@ Every preview below is a real PowerPoint render:
 - [Academic meeting, 9 slides](examples/academic.pptx): original-paper Transformer results; [preview](docs/screenshots/academic-contact.png).
 - [Tea-chain review, 8 slides](examples/business.pptx): fictional data and combo chart; [preview](docs/screenshots/business-contact.png).
 - [Buoyancy lesson, 10 slides](examples/classroom.pptx): question followed by its answer; [preview](docs/screenshots/classroom-contact.png).
-- [Vocabulary cards, 20 slides](examples/exam.pptx): ten question/answer pairs; [preview](docs/screenshots/exam-contact.png).
-- [School-style defense, 5 slides](examples/school-defense.pptx): [self-made template](examples/school-template.pptx), [fill request](examples/school-fill.json), [preview](docs/screenshots/school-defense-contact.png).
+- [Vocabulary cards, 22 slides](examples/exam.pptx): cover, ten question/answer pairs, and a one-page review table; [preview](docs/screenshots/exam-contact.png).
+- [School-style defense, 7 slides](examples/school-defense.pptx): dark-blue branding, emblem placeholder, header/footer and native table preserved from the [self-made template](examples/school-template.pptx); [fill request](examples/school-fill.json), [preview](docs/screenshots/school-defense-contact.png).
 - [Markdown report, 6 slides](examples/weekly.pptx): [source](examples/weekly.md), [preview](docs/screenshots/weekly-contact.png).
 - [English chart](examples/english.pptx): shown above.
+- [Campus cafe plan, all 23 layouts](examples/showcase/showcase.pptx): [replay input](examples/showcase/deck.json). The original 22 kinds plus `formula`, each used once in one coherent Chinese deck:
+
+![All layouts: real PowerPoint contact sheet, Chinese campus cafe example](docs/screenshots/showcase-contact.png)
 
 ## Export and deployment
 

@@ -71,10 +71,28 @@
         "source": "称重法；弹簧测力计静止、物体由测力计悬挂"
       },
       {
-        "kind": "quote",
+        "kind": "formula",
         "title": "阿基米德原理：浮力等于排开液体的重力",
-        "quote": "F浮 = ρ液 g V排",
-        "attribution": "ρ液：液体密度；V排：排开液体的体积。",
+        "formula": "F浮 = ρ液 g V排",
+        "variables": [
+          {
+            "symbol": "F浮",
+            "meaning": "浮力，单位 N"
+          },
+          {
+            "symbol": "ρ液",
+            "meaning": "液体密度，单位 kg/m³"
+          },
+          {
+            "symbol": "g",
+            "meaning": "重力加速度，本课取 10 N/kg"
+          },
+          {
+            "symbol": "V排",
+            "meaning": "排开液体体积，单位 m³"
+          }
+        ],
+        "takeaway": "先确定排开体积，统一单位，再代入公式。",
         "source": "阿基米德原理；F 用 N，ρ 用 kg/m³，V 用 m³"
       },
       {
@@ -111,6 +129,7 @@
             "2"
           ]
         ],
+        "takeaway": "液体密度和排开体积不变，浮力就不随深度改变。",
         "source": "同一金属块；水密度均匀，体积不变且不接触容器底"
       },
       {

@@ -2,96 +2,326 @@
   "spec": {
     "title": "考研英语阅读高频词自测",
     "theme": "exam",
+    "lang": "zh-CN",
     "slides": [
+      {
+        "kind": "cover",
+        "title": "阅读核心词\n十词闪卡",
+        "eyebrow": "考研英语 · 阅读理解",
+        "subtitle": "10 个词与短语 · 20 张题答卡\n看词回忆 → 翻页核对 → 总表复习",
+        "institution": "词义 · 搭配 · 语境",
+        "date": "本组 10 词",
+        "source": "原创备考材料；例句为真题风格自编句，非真题摘录"
+      },
       {
         "kind": "question",
         "title": "阅读词汇 01 / 10",
-        "prompt": "derive\n\nderive a conclusion from evidence\n\n说出词义，并翻译短语。",
-        "answer": "derive：推导；获得\n从证据推导结论",
+        "prompt": "undermine",
+        "answer": "undermine：逐渐削弱；损害\nRepeated policy changes may undermine public trust in the system.\n政策反复变动可能削弱公众对该制度的信任。",
+        "vocabulary": {
+          "word": "undermine",
+          "phonetic": "/ˌʌndəˈmaɪn/",
+          "partOfSpeech": "动词",
+          "meanings": [
+            "逐渐削弱；损害"
+          ],
+          "collocations": "undermine public trust\n削弱公众信任",
+          "example": "Repeated policy changes may undermine public trust in the system.",
+          "translation": "政策反复变动可能削弱公众对该制度的信任。",
+          "memoryHook": "从下面挖空地基 → 逐渐削弱",
+          "cue": "Repeated policy changes may ________ public trust in the system.",
+          "index": 1,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：推导；获得。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：逐渐削弱；损害。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 02 / 10",
-        "prompt": "substantial\n\nsubstantial progress in research\n\n说出词义，并翻译短语。",
-        "answer": "substantial：大量的；实质性的\n研究取得实质性进展",
+        "prompt": "compromise",
+        "answer": "compromise：妥协；折中；损害；危及\nA workable compromise should not compromise the quality of education.\n可行的折中方案不应损害教育质量。",
+        "vocabulary": {
+          "word": "compromise",
+          "phonetic": "/ˈkɒmprəmaɪz/",
+          "partOfSpeech": "名词；动词",
+          "meanings": [
+            "妥协；折中",
+            "损害；危及"
+          ],
+          "collocations": "reach a compromise\n达成妥协",
+          "example": "A workable compromise should not compromise the quality of education.",
+          "translation": "可行的折中方案不应损害教育质量。",
+          "memoryHook": "双方各让一步；底线受损是另一义",
+          "cue": "A workable ________ should not ________ the quality of education.",
+          "index": 2,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：大量的；实质性的。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：妥协；折中；损害；危及。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 03 / 10",
-        "prompt": "assume\n\nassume that demand remains stable\n\n说出词义，并翻译短语。",
-        "answer": "assume：假定；承担\n假定需求保持稳定",
+        "prompt": "substantial",
+        "answer": "substantial：大量的；可观的；实质性的\nPublic transport requires substantial investment before its benefits become visible.\n公共交通需要大量投资，其效益才能显现。",
+        "vocabulary": {
+          "word": "substantial",
+          "phonetic": "/səbˈstænʃəl/",
+          "partOfSpeech": "形容词",
+          "meanings": [
+            "大量的；可观的",
+            "实质性的"
+          ],
+          "collocations": "substantial investment\n大量投资",
+          "example": "Public transport requires substantial investment before its benefits become visible.",
+          "translation": "公共交通需要大量投资，其效益才能显现。",
+          "memoryHook": "有 substance（实质）→ 分量足",
+          "cue": "Public transport requires ________ investment before its benefits become visible.",
+          "index": 3,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：假定；承担。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：大量的；可观的；实质性的。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 04 / 10",
-        "prompt": "evidence\n\nevidence supports the claim\n\n说出词义，并翻译短语。",
-        "answer": "evidence：证据\n证据支持这一主张",
+        "prompt": "assume",
+        "answer": "assume：假定；认为；承担；担任\nIt is unwise to assume that greater access always leads to better outcomes.\n认为更多的获取机会总会带来更好结果并不明智。",
+        "vocabulary": {
+          "word": "assume",
+          "phonetic": "/əˈsjuːm/",
+          "partOfSpeech": "动词",
+          "meanings": [
+            "假定；认为",
+            "承担；担任"
+          ],
+          "collocations": "assume responsibility\n承担责任",
+          "example": "It is unwise to assume that greater access always leads to better outcomes.",
+          "translation": "认为更多的获取机会总会带来更好结果并不明智。",
+          "memoryHook": "先把观点接过来 → 假定；接任务 → 承担",
+          "cue": "It is unwise to ________ that greater access always leads to better outcomes.",
+          "index": 4,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：证据。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：假定；认为；承担；担任。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 05 / 10",
-        "prompt": "decline\n\na decline in birth rates\n\n说出词义，并翻译短语。",
-        "answer": "decline：下降；拒绝\n出生率下降",
+        "prompt": "derive",
+        "answer": "derive：获得；源于；推导出\nCommunities derive lasting benefits from investment in early education.\n社区从早期教育投资中获得持久收益。",
+        "vocabulary": {
+          "word": "derive",
+          "phonetic": "/dɪˈraɪv/",
+          "partOfSpeech": "动词",
+          "meanings": [
+            "获得；源于",
+            "推导出"
+          ],
+          "collocations": "derive benefits from\n从……获益",
+          "example": "Communities derive lasting benefits from investment in early education.",
+          "translation": "社区从早期教育投资中获得持久收益。",
+          "memoryHook": "顺着来源追下去 → 获得、推导",
+          "cue": "Communities ________ lasting benefits from investment in early education.",
+          "index": 5,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：下降；拒绝。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：获得；源于；推导出。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 06 / 10",
-        "prompt": "approach\n\na practical approach to learning\n\n说出词义，并翻译短语。",
-        "answer": "approach：方法；接近\n一种实用的学习方法",
+        "prompt": "account for",
+        "answer": "account for：解释；说明原因；占……比例\nIncome alone cannot account for the differences in educational achievement.\n单凭收入无法解释教育成就上的差异。",
+        "vocabulary": {
+          "word": "account for",
+          "phonetic": "/əˈkaʊnt fɔː/",
+          "partOfSpeech": "动词短语",
+          "meanings": [
+            "解释；说明原因",
+            "占……比例"
+          ],
+          "collocations": "account for differences\n解释差异",
+          "example": "Income alone cannot account for the differences in educational achievement.",
+          "translation": "单凭收入无法解释教育成就上的差异。",
+          "memoryHook": "把原因和数量一一记账 → 解释、占比",
+          "cue": "Income alone cannot ________ the differences in educational achievement.",
+          "index": 6,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：方法；接近。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：解释；说明原因；占……比例。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 07 / 10",
-        "prompt": "account\n\naccount for the difference\n\n说出词义，并翻译短语。",
-        "answer": "account：解释；账户\n解释这一差异",
+        "prompt": "in terms of",
+        "answer": "in terms of：就……而言；从……角度看\nThe policy should be assessed in terms of both cost and social benefit.\n评估这项政策时，应同时考虑成本与社会效益。",
+        "vocabulary": {
+          "word": "in terms of",
+          "phonetic": "/ɪn ˈtɜːmz əv/",
+          "partOfSpeech": "介词短语",
+          "meanings": [
+            "就……而言",
+            "从……角度看"
+          ],
+          "collocations": "in terms of cost\n从成本角度看",
+          "example": "The policy should be assessed in terms of both cost and social benefit.",
+          "translation": "评估这项政策时，应同时考虑成本与社会效益。",
+          "memoryHook": "先限定 terms（衡量口径）再讨论",
+          "cue": "The policy should be assessed ________ both cost and social benefit.",
+          "index": 7,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：解释；账户。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：就……而言；从……角度看。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 08 / 10",
-        "prompt": "consequence\n\nan unintended consequence\n\n说出词义，并翻译短语。",
-        "answer": "consequence：后果；结果\n意料之外的后果",
+        "prompt": "prevail",
+        "answer": "prevail：盛行；普遍存在；获胜；占上风\nEvidence must prevail over prejudice if public debate is to remain productive.\n公共讨论若要保持成效，证据就必须战胜偏见。",
+        "vocabulary": {
+          "word": "prevail",
+          "phonetic": "/prɪˈveɪl/",
+          "partOfSpeech": "动词",
+          "meanings": [
+            "盛行；普遍存在",
+            "获胜；占上风"
+          ],
+          "collocations": "prevail over prejudice\n战胜偏见",
+          "example": "Evidence must prevail over prejudice if public debate is to remain productive.",
+          "translation": "公共讨论若要保持成效，证据就必须战胜偏见。",
+          "memoryHook": "一种力量压过另一种 → 占上风",
+          "cue": "Evidence must ________ over prejudice if public debate is to remain productive.",
+          "index": 8,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：后果；结果。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：盛行；普遍存在；获胜；占上风。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 09 / 10",
-        "prompt": "indicate\n\nthe data indicate a trend\n\n说出词义，并翻译短语。",
-        "answer": "indicate：表明；指示\n数据表明一种趋势",
+        "prompt": "cope with",
+        "answer": "cope with：应对；处理\nWorkers need practical support to cope with the pressures of rapid change.\n劳动者需要切实支持，以应对快速变化带来的压力。",
+        "vocabulary": {
+          "word": "cope with",
+          "phonetic": "/kəʊp wɪð/",
+          "partOfSpeech": "动词短语",
+          "meanings": [
+            "应对；处理"
+          ],
+          "collocations": "cope with pressure\n应对压力",
+          "example": "Workers need practical support to cope with the pressures of rapid change.",
+          "translation": "劳动者需要切实支持，以应对快速变化带来的压力。",
+          "memoryHook": "压力来到面前 → 找办法应对",
+          "cue": "Workers need practical support to ________ the pressures of rapid change.",
+          "index": 9,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：表明；指示。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：应对；处理。"
       },
       {
         "kind": "question",
         "title": "阅读词汇 10 / 10",
-        "prompt": "sustain\n\nsustain long-term growth\n\n说出词义，并翻译短语。",
-        "answer": "sustain：维持；支撑\n维持长期增长",
+        "prompt": "alternative",
+        "answer": "alternative：可供选择的事物；替代的；其他的\nAffordable rail services offer a practical alternative to driving.\n价格可负担的铁路服务为驾车提供了切实可行的替代选择。",
+        "vocabulary": {
+          "word": "alternative",
+          "phonetic": "/ɔːlˈtɜːnətɪv/",
+          "partOfSpeech": "名词；形容词",
+          "meanings": [
+            "可供选择的事物",
+            "替代的；其他的"
+          ],
+          "collocations": "an alternative to driving\n驾车之外的选择",
+          "example": "Affordable rail services offer a practical alternative to driving.",
+          "translation": "价格可负担的铁路服务为驾车提供了切实可行的替代选择。",
+          "memoryHook": "另一条路线 → 替代选项",
+          "cue": "Affordable rail services offer a practical ________ to driving.",
+          "index": 10,
+          "total": 10
+        },
         "reveal": "next_slide",
-        "source": "原创词汇练习；高频词精选，不表示考试频次统计",
-        "notes": "先回忆语境义，再翻译搭配。词义：维持；支撑。"
+        "source": "考研阅读核心词 · 英式音标 · 原创真题风格例句（非真题摘录）",
+        "notes": "先回忆语境义，再翻译搭配。词义：可供选择的事物；替代的；其他的。"
+      },
+      {
+        "kind": "table",
+        "title": "本组词汇总表：十词一次复盘",
+        "columns": [
+          "词与短语",
+          "核心词义",
+          "常用搭配"
+        ],
+        "rows": [
+          [
+            "undermine",
+            "逐渐削弱；损害",
+            "undermine public trust"
+          ],
+          [
+            "compromise",
+            "妥协；折中；损害；危及",
+            "reach a compromise"
+          ],
+          [
+            "substantial",
+            "大量的；可观的；实质性的",
+            "substantial investment"
+          ],
+          [
+            "assume",
+            "假定；认为；承担；担任",
+            "assume responsibility"
+          ],
+          [
+            "derive",
+            "获得；源于；推导出",
+            "derive benefits from"
+          ],
+          [
+            "account for",
+            "解释；说明原因；占……比例",
+            "account for differences"
+          ],
+          [
+            "in terms of",
+            "就……而言；从……角度看",
+            "in terms of cost"
+          ],
+          [
+            "prevail",
+            "盛行；普遍存在；获胜；占上风",
+            "prevail over prejudice"
+          ],
+          [
+            "cope with",
+            "应对；处理",
+            "cope with pressure"
+          ],
+          [
+            "alternative",
+            "可供选择的事物；替代的；其他的",
+            "an alternative to driving"
+          ]
+        ],
+        "source": "复习建议：遮住后两列，回忆词义和搭配；再返回题卡检查语境。"
       }
     ]
   }

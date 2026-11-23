@@ -20,7 +20,8 @@ Errors include `INVALID_ARGUMENT`, `INVALID_PPTX`, `FILE_NOT_FOUND`, `INVALID_RA
 ```ts
 type DeckSpec = {
   title: string;
-  theme?: 'academic' | 'business' | 'classroom' | 'exam' | 'minimal'; // default minimal
+  theme?: "academic" | "business" | "classroom" | "exam" | "minimal"; // default minimal
+  lang?: "auto" | "zh-CN" | "en"; // default auto; detect Chinese from visible slide content
   author?: string;
   slides: Slide[]; // 1–80 input slides; max 160 rendered pages
 };
@@ -28,39 +29,56 @@ type DeckSpec = {
 
 Every slide has `kind,title`, optional `notes,speakerPoints,source`. Source goes in the footer. Speaker points and notes remain in speaker notes. All content uses editable native objects, not whole-slide screenshots.
 
-| kind                  | Payload                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `cover`               | `subtitle?`, `eyebrow?`                                                                                             |
-| `section`             | `subtitle?`, `number?`                                                                                              |
-| `ending`              | `subtitle?`                                                                                                         |
-| `bullets`             | `items:string[]`, `icon?`                                                                                           |
-| `agenda`              | `items:string[]`                                                                                                    |
-| `summary`             | `items:string[]`, `actions?:{task,owner,due}[]` (≤5)                                                                |
-| `compare`             | `left,right:{heading,items:string[]}`                                                                               |
-| `figure`              | `image,alt`, `caption?`, `fit?:"cover"\|"contain"`                                                                  |
-| `image_text`          | `image,alt,items`, `imageSide?:"left"\|"right"`, `fit?`                                                             |
-| `gallery`             | `images:{image,alt,caption?,fit?}[]` (2–6)                                                                          |
-| `team`                | `members:{name,role,description?,image?}[]` (1–4)                                                                   |
-| `stat`                | `stats:{value,label,detail?,icon?}[]` (1–4)                                                                         |
-| `process`, `timeline` | `steps:{title,text?,icon?}[]` (3–6)                                                                                 |
-| `quote`               | `quote`, `attribution?`                                                                                             |
-| `table`               | `columns:string[]` (1–8), `rows:string[][]` (1–200)                                                                 |
-| `comparison_table`    | `columns:string[]` (2–6), `rows:(string\|boolean)[][]`; booleans display as ✓/×                                     |
-| `question`            | `prompt,answer`, `choices?:string[]` (2–6), `reveal?:"next_slide"\|"notes"`                                         |
-| `chart`               | `chartType,categories:string[],series:{name,values:number[],type?:"bar"\|"line"}[],unit,lineUnit?`                  |
-| `code`                | `code`, `language?` (highlight.js name), `caption?`                                                                 |
-| `swot`                | `strengths,weaknesses,opportunities,threats:string[]`                                                               |
-| `matrix`              | `xLabel,yLabel`, `quadrants:{heading,items:string[]}[]` (exactly 4: top-left, top-right, bottom-left, bottom-right) |
+| kind                  | Payload                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cover`               | `subtitle?`, `eyebrow?`, `image?`, `alt?`, `institution?`, `date?`, `icon?`; image fills the right panel, otherwise an icon and institution/date |
+| `section`             | `subtitle?`, `number?`                                                                                                                           |
+| `ending`              | `subtitle?`                                                                                                                                      |
+| `bullets`             | `items:string[]`, `icon?`, `takeaway?`                                                                                                           |
+| `agenda`              | `items:string[]`                                                                                                                                 |
+| `summary`             | `items:string[]`, `actions?:{task,owner,due}[]` (≤5)                                                                                             |
+| `compare`             | `left,right:{heading,items:string[]}`                                                                                                            |
+| `figure`              | `image,alt`, `caption?`, `fit?:"cover"\|"contain"`                                                                                               |
+| `image_text`          | `image,alt,items`, `imageSide?:"left"\|"right"`, `fit?`                                                                                          |
+| `gallery`             | `images:{image,alt,caption?,fit?}[]` (2–6)                                                                                                       |
+| `team`                | `members:{name,role,description?,image?}[]` (1–4)                                                                                                |
+| `stat`                | `stats:{value,label,detail?,icon?}[]` (1–4)                                                                                                      |
+| `process`, `timeline` | `steps:{title,text?,icon?}[]` (3–6)                                                                                                              |
+| `quote`               | `quote`, `attribution?`                                                                                                                          |
+| `formula`             | `formula`, `variables:{symbol,meaning}[]` (1–6), `takeaway?`; centered editable formula with variable definitions                                |
+| `table`               | `columns:string[]` (1–8), `rows:string[][]` (1–200), `takeaway?`                                                                                 |
+| `comparison_table`    | `columns:string[]` (2–6), `rows:(string\|boolean)[][]`, `takeaway?`; booleans display as ✓/×                                                     |
+| `question`            | `prompt,answer`, `choices?:string[]` (2–6), `reveal?:"next_slide"\|"notes"`                                                                      |
+| `chart`               | `chartType,categories:string[],series:{name,values:number[],type?:"bar"\|"line"}[],unit,lineUnit?`                                               |
+| `code`                | `code`, `language?` (highlight.js name), `caption?`                                                                                              |
+| `swot`                | `strengths,weaknesses,opportunities,threats:string[]`                                                                                            |
+| `matrix`              | `xLabel,yLabel`, `quadrants:{heading,items:string[]}[]` (exactly 4: top-left, top-right, bottom-left, bottom-right)                              |
 
-Lists contain 1–8 items. Code uses Consolas, 16 pt, max 17 lines / 78 measured character units per line. Captions and footers can be smaller than body text. Shorten content or add pages when overflow is reported.
+There are 23 kinds: the original 22 plus `formula`. Lists contain 1–8 items. Body text is at least 16 pt; table headers 18 pt; footers and source captions at least 10 pt. Sparse tables grow and center vertically; `takeaway` reserves a conclusion strip. Code uses Consolas, 16 pt, max 17 lines / 78 measured character units per line. Shorten content or add pages when overflow is reported.
+
+`lang` controls generated labels (ending, question, answer, action headers, continuation titles and notes headings). Auto chooses Chinese when visible slide content contains Chinese; otherwise English. Set it explicitly for bilingual material. User-provided text is never translated.
 
 Chart types: `bar`, `line`, `pie`, `stacked_bar`, `combo`. Values must be finite, with series lengths equal to category count (≤24). Up to six series. Pie requires one nonnegative nonzero series. Combo needs bars and a line: by default the last series is the line, the others bars. Set `lineUnit` for the right axis. Charts contain editable data labels and an embedded Excel workbook.
 
 `question.reveal=next_slide` (default) inserts an answer page; `notes` hides the answer in speaker notes. Creation returns `pages:[{inputIndex,pageStart,pageEnd}]`, with zero-based `inputIndex`. Paginated tables repeat their headers.
 
+For vocabulary flashcards, add `question.vocabulary`:
+
+```ts
+{
+  word: string; phonetic: string; partOfSpeech: string;
+  cue: string; // cloze sentence or collocation; supply blanks, not the answer
+  meanings: string[]; // 1–4 senses
+  collocations: string; example: string; translation: string; memoryHook: string;
+  index: number; total: number; // positive integers, index <= total
+}
+```
+
+The front has a 60–66 pt word, phonetic transcription, part of speech, cue and progress. With `next_slide`, the back displays senses, collocations, example/translation and a memory hook. With `notes`, no back is generated; `answer` stays in notes. Content is supplied by the agent, not generated by the server. See [the 22-page example](../examples/exam.json).
+
 ## Markdown
 
-`markdown_to_presentation({markdown,theme?})`: H1 cover, H2 page heading, list → bullets, pipe table → native table, image → figure, quote → quote, fenced code → code. Mixed blocks split into consecutive pages. Relative image paths use server cwd. Raw HTML is not executed; unsupported blocks return errors.
+`markdown_to_presentation({markdown,theme?,lang?})`: H1 cover, H2 page heading, list → bullets, pipe table → native table, image → figure, quote → quote, fenced code → code. Mixed blocks split into consecutive pages. Relative image paths use server cwd. Raw HTML is not executed; unsupported blocks return errors.
 
 ## Read and outline
 
@@ -94,7 +112,13 @@ Word count uses one per CJK ideograph and one per Latin/number token, including 
   "input": "examples/business.pptx",
   "expectedSha256": "<hash from read_presentation>",
   "changes": [
-    { "page": 2, "shapeId": "3", "oldText": "旧标题", "newText": "新标题", "expectedMatches": 1 }
+    {
+      "page": 2,
+      "shapeId": "3",
+      "oldText": "旧标题",
+      "newText": "新标题",
+      "expectedMatches": 1
+    }
   ]
 }
 ```
@@ -129,7 +153,11 @@ First read with `includeLayouts:true`, then use exact layout names and placehold
 ```json
 {
   "input": "examples/school-template.pptx",
-  "variables": { "课程": "电力负荷预测", "学生": "陈同学", "日期": "2026 年 11 月" },
+  "variables": {
+    "课程": "电力负荷预测",
+    "学生": "陈同学",
+    "日期": "2026 年 11 月"
+  },
   "pages": [
     { "layout": "学校封面", "placeholders": [] },
     {

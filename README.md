@@ -11,17 +11,26 @@
 
 图片均由对应 PPTX 经 PowerPoint 导出。正文、流程、表格、图表仍可编辑。
 
-| 场景                                     | PPTX 与输入                                                                                                          | 全稿预览                                            |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Attention Is All You Need 学术组会，9 页 | [PPTX](examples/academic.pptx) / [JSON](examples/academic.json)                                                      | [9 页](docs/screenshots/academic-contact.png)       |
-| 虚构奶茶品牌季度复盘，8 页               | [PPTX](examples/business.pptx) / [JSON](examples/business.json)                                                      | [8 页](docs/screenshots/business-contact.png)       |
-| 初中物理「浮力」，10 页                  | [PPTX](examples/classroom.pptx) / [JSON](examples/classroom.json)                                                    | [10 页](docs/screenshots/classroom-contact.png)     |
-| 考研英语 10 词自测，20 张题答卡          | [PPTX](examples/exam.pptx) / [JSON](examples/exam.json)                                                              | [20 页](docs/screenshots/exam-contact.png)          |
-| 自制上海电力大学风格课程答辩，5 页       | [PPTX](examples/school-defense.pptx) / [模板](examples/school-template.pptx) / [填充参数](examples/school-fill.json) | [5 页](docs/screenshots/school-defense-contact.png) |
-| Markdown 研发周报，6 页                  | [PPTX](examples/weekly.pptx) / [Markdown](examples/weekly.md)                                                        | [6 页](docs/screenshots/weekly-contact.png)         |
+| 场景                                        | PPTX 与输入                                                                                                          | 全稿预览                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Attention Is All You Need 学术组会，9 页    | [PPTX](examples/academic.pptx) / [JSON](examples/academic.json)                                                      | [9 页](docs/screenshots/academic-contact.png)       |
+| 虚构奶茶品牌季度复盘，8 页                  | [PPTX](examples/business.pptx) / [JSON](examples/business.json)                                                      | [8 页](docs/screenshots/business-contact.png)       |
+| 初中物理「浮力」，10 页                     | [PPTX](examples/classroom.pptx) / [JSON](examples/classroom.json)                                                    | [10 页](docs/screenshots/classroom-contact.png)     |
+| 考研英语 10 词闪卡，封面＋20 张题答卡＋总表 | [PPTX](examples/exam.pptx) / [JSON](examples/exam.json)                                                              | [22 页](docs/screenshots/exam-contact.png)          |
+| 自制上海电力大学风格课程答辩，7 页          | [PPTX](examples/school-defense.pptx) / [模板](examples/school-template.pptx) / [填充参数](examples/school-fill.json) | [7 页](docs/screenshots/school-defense-contact.png) |
+| Markdown 研发周报，6 页                     | [PPTX](examples/weekly.pptx) / [Markdown](examples/weekly.md)                                                        | [6 页](docs/screenshots/weekly-contact.png)         |
+| 校园咖啡店创业计划，全部 23 种版式各一页    | [PPTX](examples/showcase/showcase.pptx) / [JSON](examples/showcase/deck.json)                                        | [23 页](docs/screenshots/showcase-contact.png)      |
 
 ![论文方法页：原生流程图](docs/screenshots/academic/slide-004.png)
 ![浮力例题：下一页揭答](docs/screenshots/classroom/slide-007.png)
+![单词闪卡：大字词面、音标与挖空例句](docs/screenshots/exam/slide-006.png)
+![模板填充：校徽占位、标题栏、页脚和原生表格保留](docs/screenshots/school-defense/slide-005.png)
+
+### 全部版式一览
+
+新增 `formula` 后共 23 种版式。以下每页均来自同一套「校园咖啡店创业计划」，按样稿页序展示。
+
+![全部版式一览：23 页 PowerPoint 真实导出拼图](docs/screenshots/showcase-contact.png)
 
 ## 启动
 
@@ -121,12 +130,16 @@ npm start
 | `set_notes`                        | 设置或新增演讲者备注                                      |
 | `export_presentation`              | PDF / 逐页 PNG；有渲染器才注册                            |
 
-22 种版式和所有字段见 [API.md](docs/API.md)。所有编辑写新文件，原件保留。响应同时有结构化 JSON 和一句文本，失败有错误码、字段与原因。
+23 种版式和所有字段见 [API.md](docs/API.md)。所有编辑写新文件，原件保留。响应同时有结构化 JSON 和一句文本，失败有错误码、字段与原因。
 
 ## 排版
 
 - `academic` 学术组会、`business` 经营汇报、`classroom` 教师课件、`exam` 题答卡、`minimal` 通用极简。
-- 16:9 母版，固定页码与来源区；常规标题 30 pt、最低 24 pt，正文最低 20 pt，表格最低 16 pt。
+- 16:9 母版，固定页码与来源区；常规标题 30 pt、最低 24 pt，正文不低于 16 pt，表格正文 16 pt、表头 18 pt，来源不低于 10 pt。
+- `lang` 支持 `auto`（默认）、`zh-CN` 和 `en`；自动按可见内容判断，固定标签随语言切换，用户原文不翻译。
+- 封面可传 `image`，也可传 `institution`、`date`、`icon`；`formula` 提供居中公式和 `variables` 变量说明。
+- 表格少行时放大行高并垂直居中，`takeaway` 增加结论条；流程卡把编号、步骤和说明连成整体。
+- `question.vocabulary` 提供单词、音标、词性、挖空例句和进度；翻页显示义项、搭配、双语例句与记忆钩子，见 [闪卡输入](examples/exam.json)。
 - 字体使用 Microsoft YaHei，回退 PingFang SC、Noto Sans CJK SC。`PPT_FONT_PATH` 指定字体文件做真实字宽测量，无字体时返回估算警告。
 - 表格超长自动按行分页并重复表头；其他溢出返回 `LAYOUT_OVERFLOW`，不静默压成小字。
 - `notes` 写备注，`speakerPoints` 写 agent 提供的讲稿要点；服务器不生成讲稿内容。

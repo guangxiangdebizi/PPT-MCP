@@ -17,7 +17,7 @@
   {
     "name": "exam",
     "file": "examples/exam.pptx",
-    "slideCount": 20
+    "slideCount": 22
   },
   {
     "name": "weekly",
@@ -27,11 +27,16 @@
   {
     "name": "school-defense",
     "file": "examples/school-defense.pptx",
-    "slideCount": 5
+    "slideCount": 7
   },
   {
     "name": "english",
     "file": "examples/english.pptx",
     "slideCount": 1
+  },
+  {
+    "name": "showcase",
+    "file": "examples/showcase/showcase.pptx",
+    "slideCount": 23
   }
 ]
