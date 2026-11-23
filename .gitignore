@@ -1,6 +1,8 @@
-/MCP_Complete_Presentation.pptx
-/MCP_Detailed_Guide.pptx
-/MCP__Model_Context_Protocol____.pptx
-/user_data_analysis.pptx
-/~$MCP__Model_Context_Protocol____.pptx
-/~$user_data_analysis.pptx
+node_modules/
+build/
+output/
+.env
+*.log
+*.tgz
+~$*
+tests/tmp/
